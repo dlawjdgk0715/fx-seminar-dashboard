@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>외환·금융시장 교육·세미나 대시보드</title>
+<style>
+  :root{
+    --bg:#0f1729; --card:#1b2640; --card2:#223052; --line:#2e3e63;
+    --txt:#e8edf7; --sub:#9fb0d0; --accent:#4f8cff; --warn:#ff6b6b;
+    --ok:#39d98a; --soon:#ffb454; --chip:#2a3a60;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.5;padding:24px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 4px}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:20px}
+  .sec{margin:28px 0 12px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .sec .bar{width:4px;height:18px;background:var(--accent);border-radius:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+  .card.urgent{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+  .org{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;
+    padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--accent);margin-bottom:8px}
+  .title{font-size:15px;font-weight:700;margin:0 0 8px}
+  .topics{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .topic{font-size:11px;background:var(--card2);color:var(--sub);padding:2px 7px;border-radius:5px}
+  .row{font-size:13px;color:var(--sub);margin:3px 0}
+  .row b{color:var(--txt);font-weight:600}
+  .dday{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;
+    padding:3px 9px;border-radius:20px;background:var(--chip);color:var(--soon)}
+  .dday.crit{background:var(--warn);color:#fff}
+  .dday.done{background:#33415c;color:var(--sub)}
+  .link{display:inline-block;margin-top:10px;font-size:12px;color:var(--accent);text-decoration:none;
+    border:1px solid var(--accent);padding:5px 10px;border-radius:7px}
+  .link:hover{background:var(--accent);color:#fff}
+  .srclinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .srclinks .link{margin-top:0}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--sub);font-size:14px}
+  /* calendar */
+  .calhead{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .calhead button{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:4px 12px;font-size:15px;cursor:pointer}
+  .calhead button:hover{background:var(--accent);border-color:var(--accent)}
+  .calhead .mlabel{font-size:16px;font-weight:700;min-width:130px;text-align:center}
+  .cal{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .cal th{background:var(--card2);color:var(--sub);font-size:12px;font-weight:600;padding:8px 0}
+  .cal th.sun{color:#ff8a8a} .cal th.sat{color:#7db4ff}
+  .cal td{height:96px;vertical-align:top;border:1px solid var(--line);padding:5px;position:relative}
+  .cal td.pad{background:#161f36}
+  .daynum{font-size:12px;color:var(--sub)}
+  .cal td.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal td.today .daynum{color:var(--accent);font-weight:700}
+  .ev{display:block;font-size:10.5px;line-height:1.25;margin-top:3px;padding:2px 5px;border-radius:5px;
+    background:var(--chip);color:var(--txt);text-decoration:none;border-left:3px solid var(--accent);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev:hover{background:var(--card2)}
+  .ev.crit{border-left-color:var(--warn)}
+  .ev.done{opacity:.5;border-left-color:#54627f}
+  .ev .et{color:var(--sub);font-size:9.5px}
+  .monthly{background:var(--card);border:1px dashed var(--line);border-left:3px solid var(--soon);
+    border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .monthly .mh{font-size:12px;color:var(--soon);font-weight:700;margin-bottom:6px}
+  .mchips{display:flex;flex-wrap:wrap;gap:6px}
+  .mchip{font-size:11px;background:var(--chip);color:var(--txt);padding:3px 8px;border-radius:6px;
+    text-decoration:none;border:1px solid var(--line)}
+  .mchip:hover{border-color:var(--soon)}
+  .mchip .mo{color:var(--sub)}
+  .note{margin-top:28px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+  .note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>외환·금융시장 교육·세미나 대시보드</h1>
+  <div class="meta" id="meta"></div>
+
+  <div class="sec"><span class="bar"></span>📅 캘린더 뷰</div>
+  <div class="calhead">
+    <button id="prevM">‹</button>
+    <span class="mlabel" id="mlabel"></span>
+    <button id="nextM">›</button>
+    <button id="todayBtn" style="margin-left:auto;font-size:13px">오늘</button>
+  </div>
+  <div id="monthlyBox"></div>
+  <table class="cal">
+    <thead><tr>
+      <th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th>
+    </tr></thead>
+    <tbody id="calBody"></tbody>
+  </table>
+
+  <div class="sec"><span class="bar"></span>이번 주 진행 일정 (오늘~+7일)</div>
+  <div class="grid" id="thisWeek"></div>
+
+  <div class="sec"><span class="bar"></span>⏰ 신청 마감 임박 (7일 이내)</div>
+  <div class="grid" id="deadline"></div>
+
+  <div class="sec"><span class="bar"></span>다음 2~3주 예정</div>
+  <div class="grid" id="upcoming"></div>
+
+  <div class="sec"><span class="bar"></span>모니터링 대상 소스 (상시)</div>
+  <div class="grid" id="sources"></div>
+
+  <div class="note">
+    org 코드: KBI 한국금융연수원 · KCMI 자본시장연구원 · KCIF 국제금융센터 · KOFIA 금융투자협회 · KIF 한국금융연구원 · BOK 한국은행 · KITA 무역협회 무역아카데미 · FKI 한국경제인협회<br>
+    ※ 신청 마감일·정원·비용은 변동될 수 있으니 <b>신청 전 반드시 각 기관 공식 페이지에서 확인</b>하세요.
+  </div>
+</div>
+
+<script>
+// === EVENTS: 신규 일정 확인 시 같은 형식으로 추가 ===
+const EVENTS = [
+  {
+    org:"KCMI",
+    title:"주주가치 제고를 위한 M&A 제도 개선 방향 (공동 심포지엄)",
+    topics:["자본시장","기업지배구조","M&A 제도"],
+    date:"2026-06-17",
+    time:"-",
+    mode:"오프라인",
+    place:"여의도 금투센터 3층 불스홀",
+    target:"학계·정책당국·시장참여자",
+    fee:"무료(추정)",
+    applyStart:"",
+    applyEnd:"2026-06-17",
+    link:"https://www.kcmi.re.kr/seminar/seminar_list",
+    desc:"자본시장연구원·한국증권학회 공동. 상법·자본시장법 개정 후속 M&A 제도 개선 논의."
+  },
+  {
+    org:"KCIF",
+    title:"2026 S&P 글로벌 신용평가 초청 세미나",
+    topics:["국제금융","신용평가","글로벌 거시"],
+    date:"2026-06-30",
+    time:"14:00",
+    mode:"오프라인",
+    place:"은행회관 국제회의실(2층)",
+    target:"외환·국제금융 실무자",
+    fee:"확인 필요",
+    applyStart:"",
+    applyEnd:"2026-06-29",
+    link:"https://www.kcif.or.kr/center/seminarView?sm_no=143&pg=1&pp=10",
+    desc:"S&P 글로벌 신용평가 초청. 글로벌 신용·국제금융시장 전망. (KCIF 사이트 D-14 표기)"
+  },
+  {
+    org:"FKI",
+    title:"세계질서 패러다임 변화와 한국의 과제 (한경협 세미나)",
+    topics:["거시경제","지정학","통상"],
+    date:"2026-06-18",
+    time:"13:30",
+    mode:"오프라인",
+    place:"FKI타워 컨퍼런스센터",
+    target:"기업·정책 실무자",
+    fee:"무료(추정)",
+    applyStart:"",
+    applyEnd:"2026-06-18",
+    link:"https://seminar.fki.or.kr/",
+    desc:"한경협 한국경제연구원·한국사회과학회·민주연구원 공동. 글로벌 질서 재편과 한국 과제. (연도·세부 신청은 공식 페이지 확인)"
+  },
+  {
+    org:"FKI",
+    title:"한경협 리더스 아카데미 / 금융·자산관리 과정 개강",
+    topics:["금융","자산관리","최고경영자과정"],
+    date:"2026-06-24",
+    time:"-",
+    mode:"오프라인",
+    place:"FKI타워 (한경협 국제경영원, 서울)",
+    target:"경영진·임원",
+    fee:"유료(과정별 상이)",
+    applyStart:"",
+    applyEnd:"2026-06-23",
+    link:"https://www.imi.or.kr/",
+    desc:"리더스 아카데미 6/24(수) 개강, 부동산·금융·자산관리 해외과정 6/29(월) 개강. (정원·비용 공식 페이지 확인)"
+  },
+  {
+    org:"KITA",
+    title:"국제금융시장의 이해와 달러/원 환율 동향",
+    topics:["국제금융","환율","외환"],
+    date:"2026-06-23",
+    time:"1일 4시간",
+    mode:"오프라인",
+    place:"코엑스 4층 무역아카데미(서울 강남)",
+    target:"외환·자금 실무자",
+    fee:"일반 7만 / 회원 5만",
+    applyStart:"2026-03-26",
+    applyEnd:"2026-06-21",
+    link:"https://newtradecampus.kita.net/page/user_offline_bank?course_category=TRAK",
+    desc:"KITA 무역아카데미 외환금융(모집중 9기). 달러/원 환율 동향과 국제금융시장 기초."
+  },
+  {
+    org:"KITA",
+    title:"수출입기업 영업이익 보전을 위한 원스톱 환리스크 관리",
+    topics:["환리스크","FX","자금관리"],
+    date:"2026-06-25",
+    time:"2일 12시간 (6/25~6/26)",
+    mode:"오프라인",
+    place:"코엑스 4층 무역아카데미(서울 강남)",
+    target:"외환·자금 실무자",
+    fee:"일반 47만 / 회원 38만",
+    applyStart:"2026-05-13",
+    applyEnd:"2026-06-23",
+    link:"https://newtradecampus.kita.net/page/user_offline_bank?course_category=TRAK",
+    desc:"KITA 무역아카데미 외환금융(모집중 40기). 2일 과정, 환리스크 관리 실무."
+  },
+  {
+    org:"KITA",
+    title:"외환딜러가 살짝 알려주는 환율예측 노하우",
+    topics:["환율예측","FX","외환"],
+    date:"2026-07-10",
+    time:"1일 6시간",
+    mode:"오프라인",
+    place:"코엑스 4층 무역아카데미(서울 강남)",
+    target:"외환·자금 실무자",
+    fee:"일반 21만 / 회원 17만",
+    applyStart:"2026-05-20",
+    applyEnd:"2026-07-08",
+    link:"https://newtradecampus.kita.net/page/user_offline_bank?course_category=TRAK",
+    desc:"KITA 무역아카데미 외환금융(모집중 6기). 현직 외환딜러의 환율예측 노하우."
+  },
+  {
+    org:"KITA",
+    title:"FOMC를 알면 환율과 주가의 앞날이 환히 보인다",
+    topics:["FOMC","환율","매크로"],
+    date:"2026-08-07",
+    time:"1일 3시간",
+    mode:"오프라인",
+    place:"코엑스 4층 무역아카데미(서울 강남)",
+    target:"외환·자금 실무자",
+    fee:"일반 6만 / 회원 5만",
+    applyStart:"2026-05-26",
+    applyEnd:"2026-08-05",
+    link:"https://newtradecampus.kita.net/page/user_offline_bank?course_category=TRAK",
+    desc:"KITA 무역아카데미 외환금융(모집중 3기). FOMC와 환율·주가 연계 공개특강."
+  }
+];
+
+// === SOURCES: 매주 점검할 후보 소스 ===
+const SOURCES = [
+  {org:"KBI",  name:"한국금융연수원", focus:"외환전문역·국제금융역·외환실무 집합/사이버연수", url:"https://www.kbi.or.kr"},
+  {org:"KCMI", name:"자본시장연구원", focus:"정책세미나·심포지엄", url:"https://www.kcmi.re.kr/seminar/seminar_list"},
+  {org:"KCIF", name:"국제금융센터", focus:"국제금융시장 전망·초청 세미나", url:"https://www.kcif.or.kr/center/seminarList"},
+  {org:"KOFIA",name:"금융투자협회 세미나", focus:"국제·글로벌 금융시장 세미나/웨비나(국제부)", url:"https://www.kofia.or.kr/brd/m_192/list.do"},
+  {org:"KOFIA",name:"금융투자협회 보도자료(교육 개설)", focus:"외국환거래법 해설 등 과정 개설 공지", url:"https://www.kofia.or.kr/brd/m_211/list.do"},
+  {org:"KIF",  name:"한국금융연구원", focus:"경제·금융 전망 세미나", url:"https://www.kif.re.kr/kif4/info/info_list?mid=55"},
+  {org:"BOK",  name:"한국은행", focus:"한은금요강좌·컨퍼런스/세미나", url:"https://www.bok.or.kr/portal/singl/mainEvent/list.do?menuNo=200036"},
+  {org:"KITA", name:"무역협회 무역아카데미", focus:"환리스크·외환관리사·무역실무", url:"https://newtradecampus.kita.net/page/KITA_MAIN"},
+  {org:"FKI",  name:"한국경제인협회(한경협)", focus:"경제연구원 세미나·국제경영원(IMI) 금융과정", url:"https://seminar.fki.or.kr/"},
+  {org:"선물", name:"선물사 마켓브리핑·세미나", focus:"환율 전망·외환 세미나(선물사)", links:[
+    {name:"삼성선물", url:"https://www.ssfutures.com/ssf/invest/realTime/INV_01101.cmd"},
+    {name:"NH선물", url:"https://www.nhfutures.co.kr"},
+    {name:"KB선물", url:"https://www.kbfutures.co.kr"}
+  ]},
+  {org:"증권", name:"증권/운용사 리서치 세미나", focus:"환율·매크로·국제금융 세미나/리포트", links:[
+    {name:"삼성증권", url:"https://www.samsungpop.com"},
+    {name:"한국투자증권", url:"https://securities.koreainvestment.com"},
+    {name:"미래에셋증권", url:"https://securities.miraeasset.com"},
+    {name:"KB증권", url:"https://www.kbsec.com"},
+    {name:"NH투자증권", url:"https://www.nhqv.com"}
+  ]},
+  {org:"은행", name:"은행권 외환 실무 웨비나", focus:"기업외환·환리스크 웨비나/리포트", links:[
+    {name:"하나은행(기업외환)", url:"https://biz.kebhana.com"},
+    {name:"우리은행", url:"https://www.wooribank.com"},
+    {name:"신한은행", url:"https://www.shinhan.com"},
+    {name:"KB국민은행", url:"https://www.kbstar.com"},
+    {name:"IBK기업은행", url:"https://www.ibk.co.kr"},
+    {name:"NH농협은행", url:"https://banking.nonghyup.com"}
+  ]}
+];
+
+// === MONTHLY: 월(月) 단위로만 안내되는 과정 (정확한 일자 미확정 시 배너 표시) ===
+const MONTHLY = [];
+
+const today = new Date("2026-06-16T00:00:00+09:00");
+function dday(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr+"T00:00:00+09:00");
+  return Math.round((d - today)/86400000);
+}
+function ddClass(n){ if(n===null) return ""; if(n<0) return "done"; if(n<=3) return "crit"; return ""; }
+function ddText(n){ if(n===null) return "-"; if(n<0) return "종료"; if(n===0) return "D-DAY"; return "D-"+n; }
+
+function card(ev, deadlineMode){
+  const evDD = dday(ev.date);
+  const apDD = dday(ev.applyEnd);
+  const showDD = deadlineMode ? apDD : evDD;
+  const urgent = showDD!==null && showDD>=0 && showDD<=3;
+  const topics = ev.topics.map(t=>`<span class="topic">${t}</span>`).join("");
+  return `<div class="card ${urgent?'urgent':''}">
+    <span class="dday ${ddClass(showDD)}">${ddText(showDD)}</span>
+    <span class="org">${ev.org}</span>
+    <div class="title">${ev.title}</div>
+    <div class="topics">${topics}</div>
+    <div class="row">📅 <b>${ev.date}</b> ${ev.time&&ev.time!=='-'?ev.time:''}</div>
+    <div class="row">📍 ${ev.mode} · ${ev.place}</div>
+    <div class="row">👤 ${ev.target}</div>
+    <div class="row">💰 ${ev.fee}</div>
+    ${ev.applyEnd?`<div class="row">📝 신청마감 <b>${ev.applyEnd}</b></div>`:''}
+    <a class="link" href="${ev.link}" target="_blank">신청·상세 →</a>
+  </div>`;
+}
+
+function render(){
+  document.getElementById("meta").textContent =
+    "기준일 2026-06-16 (화) · 이번 주 범위 06/16~06/23 · 업데이트 자동(매일 오전)";
+
+  const thisWeek=[], deadline=[], upcoming=[];
+  EVENTS.forEach(ev=>{
+    const evDD=dday(ev.date), apDD=dday(ev.applyEnd);
+    if(evDD!==null && evDD>=0 && evDD<=7) thisWeek.push(ev);
+    else if(evDD>7) upcoming.push(ev);
+    if(apDD!==null && apDD>=0 && apDD<=7) deadline.push(ev);
+  });
+
+  const fill=(id,arr,dl,emptyMsg)=>{
+    const el=document.getElementById(id);
+    el.innerHTML = arr.length ? arr.map(e=>card(e,dl)).join("")
+      : `<div class="empty">${emptyMsg}</div>`;
+  };
+  fill("thisWeek",thisWeek,false,"이번 주 신규 진행 일정 없음 — 아래 예정 일정을 참고하세요.");
+  fill("deadline",deadline,true,"7일 이내 마감 임박 건 없음.");
+  fill("upcoming",upcoming,false,"예정 일정 없음.");
+
+  renderCalendar();
+
+  document.getElementById("sources").innerHTML = SOURCES.map(s=>{
+    const linksHtml = s.links
+      ? `<div class="srclinks">${s.links.map(l=>`<a class="link" href="${l.url}" target="_blank">${l.name} →</a>`).join("")}</div>`
+      : `<a class="link" href="${s.url}" target="_blank">바로가기 →</a>`;
+    return `<div class="card">
+      <span class="org">${s.org}</span>
+      <div class="title">${s.name}</div>
+      <div class="row">${s.focus}</div>
+      ${linksHtml}
+    </div>`;
+  }).join("");
+}
+// ===== Calendar =====
+const TODAY_KEY = "2026-06-16";
+const _tk = TODAY_KEY.split("-").map(Number);
+let calYear = _tk[0], calMonth = _tk[1]-1; // 0-based
+const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+
+function renderCalendar(){
+  document.getElementById("mlabel").textContent = calYear + "년 " + MONTHS[calMonth];
+
+  // 월(月) 단위 정규 과정 배너
+  const mNum = calMonth+1;
+  const mList = MONTHLY.filter(c=>c.months.includes(mNum));
+  document.getElementById("monthlyBox").innerHTML = mList.length ? `
+    <div class="monthly">
+      <div class="mh">📌 ${mNum}월 개설 정규과정 (월중 개설 · 정확한 일자는 신청페이지 확인)</div>
+      <div class="mchips">${mList.map(c=>`<a class="mchip" href="${c.link}" target="_blank">${c.org} · ${c.title} <span class="mo">(${c.hours}·${c.fee})</span></a>`).join("")}</div>
+    </div>` : "";
+
+  const first = new Date(calYear, calMonth, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayKey = TODAY_KEY;
+
+  // group events by date string
+  const byDate = {};
+  EVENTS.forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
+
+  let cells = [];
+  for(let i=0;i<startDow;i++) cells.push(`<td class="pad"></td>`);
+  for(let d=1; d<=daysInMonth; d++){
+    const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = key===todayKey;
+    const evs = (byDate[key]||[]).map(e=>{
+      const dd = dday(e.date);
+      const cls = dd<0 ? "done" : (dd<=3 ? "crit" : "");
+      const clock = /^\d{1,2}:\d{2}/.test(e.time||"") ? ' '+e.time : '';
+      return `<a class="ev ${cls}" href="${e.link}" target="_blank" title="${e.title} · ${e.place}">`
+        + `<span class="et">${e.org}${clock}</span> ${e.title}</a>`;
+    }).join("");
+    cells.push(`<td class="${isToday?'today':''}"><span class="daynum">${d}</span>${evs}</td>`);
+  }
+  while(cells.length % 7 !== 0) cells.push(`<td class="pad"></td>`);
+
+  let rows = "";
+  for(let i=0;i<cells.length;i+=7) rows += "<tr>"+cells.slice(i,i+7).join("")+"</tr>";
+  document.getElementById("calBody").innerHTML = rows;
+}
+document.getElementById("prevM").onclick = ()=>{ if(--calMonth<0){calMonth=11;calYear--;} renderCalendar(); };
+document.getElementById("nextM").onclick = ()=>{ if(++calMonth>11){calMonth=0;calYear++;} renderCalendar(); };
+document.getElementById("todayBtn").onclick = ()=>{ calYear=_tk[0]; calMonth=_tk[1]-1; renderCalendar(); };
+
+render();
+</script>
+</body>
+</html>
